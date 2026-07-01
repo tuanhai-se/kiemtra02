@@ -65,6 +65,86 @@ namespace piedteam_net1_2_hocmienphi.repository.Migrations
                         });
                 });
 
+            modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.Mentor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("JobTitle")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Organize")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Mentors");
+                });
+
+            modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.MentorCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MentorId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("MentorId");
+
+                    b.ToTable("MentorCategories");
+                });
+
+            modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.Category", b =>
                 {
                     b.HasOne("piedteam_net1_2_hocmienphi.repository.entity.Category", "Parent")
@@ -74,9 +154,51 @@ namespace piedteam_net1_2_hocmienphi.repository.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.Mentor", b =>
+                {
+                    b.HasOne("piedteam_net1_2_hocmienphi.repository.entity.User", "User")
+                        .WithOne("Mentor")
+                        .HasForeignKey("piedteam_net1_2_hocmienphi.repository.entity.Mentor", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.MentorCategory", b =>
+                {
+                    b.HasOne("piedteam_net1_2_hocmienphi.repository.entity.Category", "Category")
+                        .WithMany("MentorCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("piedteam_net1_2_hocmienphi.repository.entity.Mentor", "Mentor")
+                        .WithMany("MentorCategories")
+                        .HasForeignKey("MentorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Mentor");
+                });
+
             modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.Category", b =>
                 {
                     b.Navigation("Children");
+
+                    b.Navigation("MentorCategories");
+                });
+
+            modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.Mentor", b =>
+                {
+                    b.Navigation("MentorCategories");
+                });
+
+            modelBuilder.Entity("piedteam_net1_2_hocmienphi.repository.entity.User", b =>
+                {
+                    b.Navigation("Mentor");
                 });
 #pragma warning restore 612, 618
         }
